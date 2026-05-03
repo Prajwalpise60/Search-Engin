@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Service</title>
+</head>
+<body>
+
+<h2>Search Products (via Search Service)</h2>
+
+<select id="type">
+    <option value="less">Price Less Than</option>
+    <option value="greater">Price Greater Than</option>
+    <option value="equal">Price Equal</option>
+</select>
+
+<input type="number" id="price" value="50">
+<button onclick="search()">Search</button>
+
+<h3>Results</h3>
+<ul id="result"></ul>
+
+<script>
+function search() {
+    const type = document.getElementById("type").value;
+    const price = document.getElementById("price").value;
+
+    fetch(`http://localhost:8080/search?type=${type}&price=${price}`)
+        .then(res => res.json())
+        .then(data => {
+            const ul = document.getElementById("result");
+            ul.innerHTML = "";
+
+            if (data.length === 0) {
+                ul.innerHTML = "<li>No results found</li>";
+            }
+
+            data.forEach(name => {
+                const li = document.createElement("li");
+                li.innerText = name;
+                ul.appendChild(li);
+            });
+        })
+        .catch(err => alert("Error: " + err));
+}
+</script>
+
+</body>
+</html>

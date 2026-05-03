@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Management</title>
+</head>
+<body>
+
+<h2>Add Product</h2>
+<input id="name" placeholder="Product Name">
+<input id="price" placeholder="Price">
+<button onclick="addProduct()">Add</button>
+
+<hr>
+
+<h2>All Products</h2>
+<button onclick="loadProducts()">Load Products</button>
+<ul id="products"></ul>
+
+<hr>
+
+<h2>Delete Product</h2>
+<input id="deleteId" placeholder="Product ID">
+<button onclick="deleteProduct()">Delete</button>
+
+<hr>
+
+<h2>Search by Price</h2>
+<select id="type">
+    <option value="greater">Greater than</option>
+    <option value="less">Less than</option>
+    <option value="equal">Equal</option>
+</select>
+<input id="searchPrice" placeholder="Price">
+<button onclick="search()">Search</button>
+
+<ul id="searchResult"></ul>
+
+<script>
+const API = "http://localhost:8081/api/products";
+
+function addProduct() {
+    fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            price: document.getElementById("price").value
+        })
+    }).then(() => alert("Product Added"));
+}
+
+function loadProducts() {
+    fetch(API)
+        .then(res => res.json())
+        .then(data => {
+            let list = "";
+            data.forEach(p => {
+                list += `<li>${p.id} - ${p.name} - ₹${p.price}</li>`;
+            });
+            document.getElementById("products").innerHTML = list;
+        });
+}
+
+function deleteProduct() {
+    let id = document.getElementById("deleteId").value;
+    fetch(API + "/" + id, { method: "DELETE" })
+        .then(() => alert("Product Deleted"));
+}
+
+function search() {
+    let type = document.getElementById("type").value;
+    let price = document.getElementById("searchPrice").value;
+
+    fetch(`${API}/search?type=${type}&price=${price}`)
+        .then(res => res.json())
+        .then(data => {
+            let list = "";
+            data.forEach(p => {
+                list += `<li>${p.name} - ₹${p.price}</li>`;
+            });
+            document.getElementById("searchResult").innerHTML = list;
+        });
+}
+</script>
+
+</body>
+</html>
